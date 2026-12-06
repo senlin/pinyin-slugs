@@ -44,95 +44,99 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
  */
 class SOPS_Load {
 
-	function __construct() {
+    function __construct() {
 
-		global $sops;
+        global $sops;
 
-		/* Set up an empty class for the global $sops object. */
-		$sops = new stdClass;
+        /* Set up an empty class for the global $sops object. */
+        $sops = new stdClass;
 
-		/* Set the init. */
-		add_action( 'admin_init', array( $this, 'init' ) );
+        /* Set the init. */
+        add_action( 'admin_init', array( $this, 'init' ) );
 
-		/* Set the constants needed by the plugin. */
-		add_action( 'plugins_loaded', array( $this, 'constants' ) );
+        /* Set the constants needed by the plugin. */
+        add_action( 'plugins_loaded', array( $this, 'constants' ) );
 
-		/* Load the functions files. */
-		add_action( 'plugins_loaded', array( $this, 'includes' ) );
+        /* Load the functions files. */
+        add_action( 'plugins_loaded', array( $this, 'includes' ) );
 
-		/* Load the admin files. */
-		add_action( 'plugins_loaded', array( $this, 'admin' ) );
+        /* Load the admin files. */
+        add_action( 'plugins_loaded', array( $this, 'admin' ) );
 
-	}
+    }
 
-	/**
-	 * Init plugin options to white list our options
-	 */
-	function init() {
+    /**
+     * Init plugin options to white list our options
+     */
+    function init() {
 
-		register_setting( 'sops_plugin_options', 'sops_options', 'sops_validate_field' );
+        register_setting( 'sops_plugin_options', 'sops_options', 'sops_validate_field' );
 
-	}
+    }
 
 
-	/**
-	 * Defines constants used by the plugin.
-	 *
-	 * @since 2014.07.28
-	 */
-	function constants() {
+    /**
+     * Defines constants used by the plugin.
+     *
+     * @since 2014.07.28
+     */
+    function constants() {
 
-		/* Set the version number of the plugin. */
-		define( 'SOPS_VERSION', '2.3.9' );
+        /* Set the version number of the plugin. */
+        define( 'SOPS_VERSION', '2.3.9' );
 
-		/* Set constant path to the plugin directory. */
-		define( 'SOPS_DIR', trailingslashit( plugin_dir_path( __FILE__ ) ) );
+        /* Set constant path to the plugin directory. */
+        define( 'SOPS_DIR', trailingslashit( plugin_dir_path( __FILE__ ) ) );
 
-		/* Set constant path to the plugin URL. */
-		define( 'SOPS_URI', trailingslashit( plugin_dir_url( __FILE__ ) ) );
+        /* Set constant path to the plugin URL. */
+        define( 'SOPS_URI', trailingslashit( plugin_dir_url( __FILE__ ) ) );
 
-		/* Set the constant path to the inc directory. */
-		define( 'SOPS_INCLUDES', SOPS_DIR . trailingslashit( 'inc' ) );
+        /* Set the constant path to the inc directory. */
+        define( 'SOPS_INCLUDES', SOPS_DIR . trailingslashit( 'inc' ) );
 
-		/* Set the constant path to the admin directory. */
-		define( 'SOPS_ADMIN', SOPS_DIR . trailingslashit( 'admin' ) );
+        /* Set the constant path to the admin directory. */
+        define( 'SOPS_ADMIN', SOPS_DIR . trailingslashit( 'admin' ) );
 
-	}
+    }
 
-	/**
-	 * Loads the initial files needed by the plugin.
-	 *
-	 * @since 2014.07.28
-	 */
-	function includes() {
+    /**
+     * Loads the initial files needed by the plugin.
+     *
+     * @since 2014.07.28
+     */
+    function includes() {
 
-		/* Load the plugin functions file. */
-		require_once( SOPS_INCLUDES . 'functions.php' );
+        /* Load the plugin functions file. */
+        require_once( SOPS_INCLUDES . 'functions.php' );
 
-		/* add filter once the file has been included as per suggestion of Polylang Pro author - //github.com/senlin/so-pinyin-slugs/issues/6#issuecomment-284342159 */
-		add_filter( 'sanitize_title', 'sops_getPinyinSlug', 1 );
+        /**
+         * Hook line in the main plugin file (SOPS_Load::includes()).
+         * Replaces the existing add_filter( 'sanitize_title', ... ) line.
+         * The extra 3 makes WordPress pass the raw title and the context as well.
+         */
+        add_filter( 'sanitize_title', 'sops_getPinyinSlug', 1, 3 );
 
-		/* Load the dictionary file. */
-		global $sops_dictPinyin;
-		$sops_dictPinyin = require_once( SOPS_INCLUDES . 'dictionary.php' );
+        /* Load the dictionary file. */
+        global $sops_dictPinyin;
+        $sops_dictPinyin = require_once( SOPS_INCLUDES . 'dictionary.php' );
 
-	}
+    }
 
-	/**
-	 * Loads the admin functions and files.
-	 *
-	 * @since 2014.07.28
-	 */
-	function admin() {
+    /**
+     * Loads the admin functions and files.
+     *
+     * @since 2014.07.28
+     */
+    function admin() {
 
-		/* Only load files if in the WordPress admin. */
-		if ( is_admin() ) {
+        /* Only load files if in the WordPress admin. */
+        if ( is_admin() ) {
 
-			/* Load the main admin file. */
-			require_once( SOPS_ADMIN . 'settings.php' );
+            /* Load the main admin file. */
+            require_once( SOPS_ADMIN . 'settings.php' );
 
-		}
-	}
+        }
+    }
 
 }
 
@@ -167,17 +171,17 @@ function sops_add_options_page() {
  */
 function sops_add_default() {
 
-	$tmp = get_option( 'sops_options' );
+    $tmp = get_option( 'sops_options' );
 
-	if ( ( ! is_array( $tmp ) ) ) {
+    if ( ( ! is_array( $tmp ) ) ) {
 
-		$default = array(
-			'slug_length' => '100'
-		);
+        $default = array(
+            'slug_length' => '100'
+        );
 
-		update_option( 'sops_options', $default, true );
+        update_option( 'sops_options', $default, true );
 
-	}
+    }
 
 }
 
@@ -187,7 +191,7 @@ function sops_add_default() {
  */
 function sops_delete_plugin_options() {
 
-	delete_option( 'sops_options' );
+    delete_option( 'sops_options' );
 
 }
 
@@ -197,9 +201,9 @@ function sops_delete_plugin_options() {
  */
 function sops_load_settings_style() {
 
-	wp_register_style( 'custom_sops_settings_css', SOPS_URI . 'css/settings.css', false, SOPS_VERSION );
+    wp_register_style( 'custom_sops_settings_css', SOPS_URI . 'css/settings.css', false, SOPS_VERSION );
 
-	wp_enqueue_style( 'custom_sops_settings_css' );
+    wp_enqueue_style( 'custom_sops_settings_css' );
 
 }
 
@@ -217,10 +221,10 @@ add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'sops_plugin_a
  */
 function sops_validate_field( $data ) {
 
-	// strip html from textboxes
-	$data['slug_length'] =  wp_filter_nohtml_kses( $data['slug_length'] ); // Sanitize input (strip html tags, and escape characters)
+    // strip html from textboxes
+    $data['slug_length'] =  wp_filter_nohtml_kses( $data['slug_length'] ); // Sanitize input (strip html tags, and escape characters)
 
-	return $data;
+    return $data;
 }
 
 /**

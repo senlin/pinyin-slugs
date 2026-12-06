@@ -25,6 +25,10 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  * Replaces sops_getPinyinSlug() in inc/functions.php.
  */
 function sops_getPinyinSlug( $strTitle ) {
+    if ( 'query' === $context ) {
+        return $strTitle;
+    }
+
     global $sops_dictPinyin;
     static $map = null;
 

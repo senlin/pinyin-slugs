@@ -110,10 +110,10 @@ class SOPS_Load {
         require_once( SOPS_INCLUDES . 'functions.php' );
 
         /**
-         * Hook line in the main plugin file (SOPS_Load::includes()).
-         * Replaces the existing add_filter( 'sanitize_title', ... ) line.
-         * The extra 3 makes WordPress pass the raw title and the context as well.
+         * Hook inside SOPS_Load::includes(), after functions.php has been included.
+         * The 3 makes WordPress pass the raw title and the context to the callback.
          */
+        /* add filter once the file has been included as per suggestion of Polylang Pro author - //github.com/senlin/so-pinyin-slugs/issues/6#issuecomment-284342159 */
         add_filter( 'sanitize_title', 'sops_getPinyinSlug', 1, 3 );
 
         /* Load the dictionary file. */

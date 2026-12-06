@@ -12,72 +12,80 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+/**
+ * Convert Chinese (Han) characters in a title to Pinyin for the slug.
+ *
+ * - Titles without Han characters are returned unchanged, so WordPress
+ *   makes its own slug (Russian, Korean, accents, en dashes and so on).
+ * - Titles with Japanese kana are returned unchanged.
+ * - In mixed titles, non-Han characters are kept and core cleans them later.
+ * - Slug Length counts the letters of the slug, not of the title. The loop
+ *   stops before the syllable that would cross the limit, so the slug can
+ *   end a few letters short of it, but the last syllable is always whole.
+ * Replaces sops_getPinyinSlug() in inc/functions.php.
+ */
 function sops_getPinyinSlug( $strTitle ) {
-	$strTitle = sanitize_text_field( $strTitle ); // Sanitizing and Validating Input ($strTitle)
-	// Load Chinese character dictionary
-	global $sops_dictPinyin;
+    global $sops_dictPinyin;
+    static $map = null;
 
-	$strRet = '';
+    if ( ! is_string( $strTitle ) || ! preg_match( '/\p{Han}/u', $strTitle ) ) {
+        return $strTitle;
+    }
 
-	$sops_option = get_option('sops_options');
+    if ( preg_match( '/[\p{Hiragana}\p{Katakana}]/u', $strTitle ) ) {
+        return $strTitle;
+    }
 
-	if (is_array($sops_option)) {
-		$PSL = $sops_option['slug_length'];
-	} else {
-	        sops_add_default();
-
-	        $PSL = get_option('sops_options')['slug_length'];
-	}
-
-	$origStrTitle = $strTitle; // Save the original title
-	$containsChinese = false; // Setting a flag variable, the default is false, if the title contains Chinese characters it echoes true
-
-	if ( get_bloginfo( 'charset' ) !="UTF-8" ) {
-		$strTitle = iconv( get_bloginfo( "charset" ), "UTF-8", $strTitle );
-	}
-	if ( $PSL>0 ) {
-		$strTitle=substr( $strTitle, 0, $PSL );
-	}
-	for ( $i = 0; $i < strlen( $strTitle ); $i++ ) {
-		//Take 1 byte???
-		$byte1st = ord( substr( $strTitle, $i, 1 ) );
-		//If in range between 11100000 and 11101111 then it is a Chinese character in UTF-8
-		if ( $byte1st >= 224 && $byte1st <= 239 ) {
-			$containsChinese = true; // If the title contains Chinese characters will flag variable is set to true
-
-			//Grab the whole character, UTF-8 is a 3-byte Chinese character
-			$fullChar = substr( $strTitle, $i, 3 ); $i+=2;
-			//Find spelling in the dictionary; if it cannotfind the character, it will be ignored
-			if ( ! empty( $sops_dictPinyin ) && is_array( $sops_dictPinyin ) ) {
-                foreach ( $sops_dictPinyin as $pinyin=>$val ) {
-				    if ( strpos( $val, $fullChar ) !== false ) {
-						    $strRet .= $pinyin;
-					    break;
-				    }
-			    }
+    // Build a character => pinyin lookup once per request (first match wins).
+    if ( null === $map ) {
+        $map = array();
+        if ( ! empty( $sops_dictPinyin ) && is_array( $sops_dictPinyin ) ) {
+            foreach ( $sops_dictPinyin as $pinyin => $chars ) {
+                foreach ( preg_split( '//u', $chars, -1, PREG_SPLIT_NO_EMPTY ) as $char ) {
+                    if ( ! isset( $map[ $char ] ) ) {
+                        $map[ $char ] = $pinyin;
+                    }
+                }
             }
-		} else {
-			/**
-			 * fix to not ignore alphanumerical characters
-			 * by [vanabel](https://github.com/vanabel)
-			 *
-			 * @source: //github.com/senlin/so-pinyin-slugs/issues/4
-			 */
-			$strRet .= preg_replace( '/[^A-Za-z0-9\-]/', '$0', chr( $byte1st ) );
-		}
-	}
+        }
+    }
 
-	if (! $containsChinese ) { // If the title does not contain Chinese characters, return the previously saved original title
-		$strRet = $origStrTitle;
-	}
+    $options = get_option( 'sops_options' );
+    if ( ! is_array( $options ) ) {
+        sops_add_default();
+        $options = get_option( 'sops_options' );
+    }
+    $PSL = isset( $options['slug_length'] ) ? (int) $options['slug_length'] : 0;
 
-	// Replace spaces with hyphens
-	$strRet = str_replace(' ', '-', $strRet);
+    /**
+     * Final loop of sops_getPinyinSlug(): builds the slug piece by piece.
+     * Replaces everything from $strRet = ''; down to and including return $strRet;
+     * The early-return checks at the top of the function stay unchanged.
+     */
+    $strRet = '';
+    foreach ( preg_split( '//u', $strTitle, -1, PREG_SPLIT_NO_EMPTY ) as $char ) {
+        if ( preg_match( '/\p{Han}/u', $char ) ) {
+            // Han character: its Pinyin, or nothing when it is not in the dictionary.
+            $piece = isset( $map[ $char ] ) ? $map[ $char ] : '';
+        } elseif ( preg_match( '/^[\x{FF10}-\x{FF19}\x{FF21}-\x{FF3A}\x{FF41}-\x{FF5A}]$/u', $char ) ) {
+            // Full-width digit or letter: subtract 0xFEE0 from its code point to get plain ASCII.
+            $cp    = ( ( ord( $char[0] ) & 0x0F ) << 12 ) | ( ( ord( $char[1] ) & 0x3F ) << 6 ) | ( ord( $char[2] ) & 0x3F );
+            $piece = chr( $cp - 0xFEE0 );
+        } elseif ( preg_match( '/(?![\x00-\x7F])[\p{P}\p{S}\p{Z}\p{C}]/u', $char ) ) {
+            // Non-ASCII punctuation, symbols, spaces, control characters and emoji: erased.
+            $piece = '';
+        } else {
+            // ASCII and letters of other scripts: kept for core to clean.
+            $piece = $char;
+        }
 
-	// Sanitize the slug: allow only alphanumeric, hyphens, and underscores
-	$strRet = preg_replace('/[^A-Za-z0-9-_]/', '', $strRet);
+        // Stop before the piece that would cross the limit (0 means no limit).
+        if ( $PSL > 0 && mb_strlen( $strRet . $piece, 'UTF-8' ) > $PSL ) {
+            break;
+        }
 
-	// Return the sanitized slug
-	return $strRet;
+        $strRet .= $piece;
+    }
 
+    return $strRet;
 }

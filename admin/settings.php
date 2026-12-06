@@ -27,9 +27,6 @@ function sops_render_form() { ?>
 
 				<p><?php esc_html_e( 'Pinyin Slugs will only work for new slugs, not on existing slugs. You can choose to rewrite the slugs of existing permalinks manually.', 'so-pinyin-slugs' ); ?></p>
 
-				<p><?php echo wp_kses_post( __( '<strong>Note:</strong> If you choose to manually rewrite the slugs of existing permalinks, then please keep in mind that the previous permalinks that have been indexed by search engines (like Google, Baidu) do not change automatically. This may impact your site ranking.', 'so-pinyin-slugs' ) ); ?></p>
-
-
 				<p><?php esc_html_e( 'In that case you might want to add 301 Permanent Redirects for those specific links to your .htaccess file.', 'so-pinyin-slugs' ); ?></p>
 
 			</div> <!-- end .inside -->

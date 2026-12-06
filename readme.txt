@@ -2,8 +2,8 @@
 Contributors: senlin
 Tags: pinyin, permalinks, slugs, Chinese, Mandarin
 Requires at least: 4.6
-Tested up to: 7.1
-Stable tag: 2.3.9
+Tested up to: 7.2
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ Chinese characters don't come out good in permalinks. Without the Pinyin Slugs p
 
 Search engines such as [Baidu](https://www.baidu.com) cannot make much of the first slug, but they can handle pinyin perfectly, especially when it is written as one long string without hyphens or underscores.
 
-It is possible to limit the amount of characters in the slug. The default is 100, which should be plenty for most.
+It is possible to limit the amount of pinyin characters in the slug. The default is 100, which should be plenty for most.
 
 The Pinyin Slugs plugin was forked from the [Pinyin Permalinks](https://wordpress.org/plugins/pinyin-permalink/) plugin by user [xiaole_tao](https://profiles.wordpress.org/xiaole_tao/) as that project seemed abandoned. There have been many improvements since; read the changelog for details.
 
@@ -78,6 +78,19 @@ Please open an issue over at [Github](https://github.com/senlin/so-pinyin-slugs/
 3. WPML Compatible
 
 == Changelog ==
+
+= 2.4.0 =
+
+* date: December 6, 2026
+* Slug Length now counts the letters of the slug in pinyin, not the bytes of the title. The plugin stops before the syllable that would cross the limit, so the slug can end a few letters short of it, also with the default 100, but the last syllable is always whole. This fixes a wrong last syllable on long titles. WordPress cuts every slug at 200 letters, so a higher limit has no effect
+* only Chinese (Han) characters are converted now. Titles without Chinese characters, such as Russian, Korean, Greek, Thai or accented Latin, are left to WordPress, which makes its own readable slug. Before, these titles lost all their non-ASCII characters and could end up with the post ID as slug. This also brings back the hyphen for an en dash between words
+* titles with Japanese kana are left to WordPress as well
+* in titles with Chinese characters, non-ASCII punctuation, symbols and spaces (such as the full-width comma) are removed, and full-width digits and letters become plain ASCII
+* rare Chinese characters that use 4 bytes are now converted
+* the plugin no longer converts when WordPress looks up a post by its URL. When an existing post with Chinese characters in its slug is saved again, it gets a Pinyin slug, and WordPress redirects the old URL to the new one
+* new text for the Slug Length setting on the settings page
+* thanks to the WPML team for the detailed test report
+* tested up to WP 7.2
 
 = 2.3.9 =
 

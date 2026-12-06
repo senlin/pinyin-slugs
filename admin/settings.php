@@ -55,7 +55,15 @@ function sops_render_form() { ?>
                         <td>
                             <input name="sops_options[slug_length]" type="number" id="slug_length" value="<?php echo esc_attr( $options['slug_length'] ?? '100' ); ?>" />
 
-                            <p class="description"><?php esc_html_e( 'By default the maximum slug length is set to 100 letters; anything over that limit will not be converted. If you want to change this limit, you can do that here.', 'so-pinyin-slugs' ); ?></p>
+                            <p class="description">
+                                <?php
+                                    /**
+                                     * New description text for the Slug Length field in admin/settings.php.
+                                     * Replaces the existing esc_html_e() line inside <p class="description">.
+                                     */
+                                    esc_html_e( 'By default the maximum slug length is set to 100 letters. The plugin stops before the syllable that would cross the limit, so the slug can end a few letters short of the number you enter here, including the default 100. WordPress cuts every slug at 200 letters, so a number above 200 has no effect. If you want to change this limit, you can do that here.', 'so-pinyin-slugs' );
+                                ?>
+                            </p>
                         </td>
                     </tr>
 

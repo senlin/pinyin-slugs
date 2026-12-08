@@ -3,7 +3,7 @@ Contributors: senlin
 Tags: pinyin, permalinks, slugs, Chinese, Mandarin
 Requires at least: 4.6
 Tested up to: 7.2
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,11 @@ Please open an issue over at [Github](https://github.com/senlin/so-pinyin-slugs/
 3. WPML Compatible
 
 == Changelog ==
+
+= 2.4.1 =
+
+* date: December 8, 2026
+* fix PHP warning "Undefined variable $context" that 2.4.0 logged each time WordPress sanitised a title (thanks again WPML for the nudge)
 
 = 2.4.0 =
 

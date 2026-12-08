@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  *   end a few letters short of it, but the last syllable is always whole.
  * Replaces sops_getPinyinSlug() in inc/functions.php.
  */
-function sops_getPinyinSlug( $strTitle ) {
+function sops_getPinyinSlug( $strTitle, $rawTitle = '', $context = 'save' ) {
     if ( 'query' === $context ) {
         return $strTitle;
     }
